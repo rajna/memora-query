@@ -1,6 +1,8 @@
 # Memora Query
 
-![Memora Query Logo](./logo.png)
+<p align="center">
+  <img src="logo.png" width="200" alt="Memora Logo">
+</p>
 
 Memora 记忆检索技能 - 智能检索你的记忆库。
 
