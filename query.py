@@ -12,12 +12,12 @@ from datetime import datetime
 from dataclasses import dataclass
 import json
 
-# 添加 Memora 路径
-sys.path.insert(0, str(Path.home() / ".nanobot/workspace/Memora/src"))
+# 添加 Memora 路径（作为包导入）
+sys.path.insert(0, str(Path.home() / ".nanobot/workspace/Memora"))
 
-from storage import MemoryStorage
-from retrieval import TwoStageRetriever
-from config import MEMORY_DIR
+from src.storage import MemoryStorage
+from src.retrieval import TwoStageRetriever
+from src.config import MEMORY_DIR
 
 
 @dataclass

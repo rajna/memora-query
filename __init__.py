@@ -14,16 +14,16 @@ from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime
 
-# 添加 Memora 到路径
-MEMORY_SYSTEM_SRC = Path.home() / ".nanobot/workspace/Memora/src"
-if str(MEMORY_SYSTEM_SRC) not in sys.path:
-    sys.path.insert(0, str(MEMORY_SYSTEM_SRC))
+# 添加 Memora 到路径（注意：加的是 Memora 目录，不是 src 子目录）
+MEMORY_SYSTEM_ROOT = Path.home() / ".nanobot/workspace/Memora"
+if str(MEMORY_SYSTEM_ROOT) not in sys.path:
+    sys.path.insert(0, str(MEMORY_SYSTEM_ROOT))
 
-# 导入检索引擎
-from storage import MemoryStorage
-from retrieval import TwoStageRetriever
-from models import SearchResult
-from config import MEMORY_DIR
+# 从 src 包导入（这样相对导入才能正常工作）
+from src.storage import MemoryStorage
+from src.retrieval import TwoStageRetriever
+from src.models import SearchResult
+from src.config import MEMORY_DIR
 
 
 @dataclass
