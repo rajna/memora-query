@@ -1,11 +1,12 @@
+# -*- coding: utf-8 -*-
 """
-Memora Query Skill - 记忆查询技能 (v3.0)
+Memora Query Skill - 记忆查询技能 (v3.7)
 
 搜索 Memora 系统中的历史记忆。
 统一使用 Hybrid 检索算法（TF-IDF召回 → 子图扩散 → 语义精排）
 
 作者: nanobot
-版本: 3.0 (2026-04-13)
+版本: 3.7 (2026-04-17)
 """
 
 import sys
@@ -14,12 +15,12 @@ from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime
 
-# 添加 Memora 到路径（注意：加的是 Memora 目录，不是 src 子目录）
+# 添加 Memora 到路径
 MEMORY_SYSTEM_ROOT = Path.home() / ".nanobot/workspace/Memora"
 if str(MEMORY_SYSTEM_ROOT) not in sys.path:
     sys.path.insert(0, str(MEMORY_SYSTEM_ROOT))
 
-# 从 src 包导入（这样相对导入才能正常工作）
+# 从 src 包导入（失败时直接报错，不降级）
 from src.storage import MemoryStorage
 from src.retrieval import TwoStageRetriever
 from src.models import SearchResult
@@ -55,24 +56,13 @@ class QueryResult:
 
 
 class MemoraQuerySkill:
-    """
-    记忆查询技能主类 (v3.0)
-    
-    统一使用 Hybrid 检索：
-    TF-IDF召回 → 子图扩散 → 语义精排
-    """
+    """记忆查询技能主类 (v3.7) - 统一使用 Hybrid 检索"""
     
     def __init__(self, memory_dir: Optional[Path] = None):
-        """
-        初始化技能
-        
-        Args:
-            memory_dir: 记忆数据目录，默认使用 ~/.nanobot/workspace/Memora/data
-        """
+        """初始化技能"""
         self.memory_dir = memory_dir or MEMORY_DIR
         self.storage = MemoryStorage(self.memory_dir)
-        # 使用默认 hybrid 参数：TF-IDF召回10，然后扩散
-        self.retriever = TwoStageRetriever(self.storage, first_stage_k=10)
+        self.retriever = TwoStageRetriever(self.storage, first_stage_k=15)
         
         all_nodes = self.storage.get_all()
         self.total_memories = len(all_nodes)
@@ -102,7 +92,6 @@ class MemoraQuerySkill:
         if self.total_memories == 0:
             return []
         
-        # 调用 Hybrid 检索（search 方法默认就是 hybrid）
         results = self.retriever.search(
             query=query,
             top_k=top_k,
@@ -216,16 +205,9 @@ def format_search_results(results: List[QueryResult]) -> str:
     return "\n".join(lines)
 
 
-def smart_query(query: str, top_k: int = 5) -> str:
-    """智能查询：搜索并格式化输出"""
-    results = search_memories(query, top_k)
-    return format_search_results(results)
-
-
 __all__ = [
     'MemoraQuerySkill',
     'QueryResult',
     'search_memories',
     'format_search_results',
-    'smart_query',
 ]

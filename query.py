@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-Memory Query - 调用 Memora Hybrid 检索
+Memory Query v3.7 - 调用 Memora Hybrid 检索
 统一使用 Memora 的 hybrid 方法：TF-IDF召回 → 子图扩散 → 语义精排
+
+更新记录：
+- v3.7: 移除降级模式
+- v3.3: 优化触发词描述，增强强制规则
+- v3.1: 统一使用 Hybrid 检索
+- v3.0: 全面升级检索引擎
 """
 
 import sys
 import os
 from pathlib import Path
 from typing import List, Optional
-from datetime import datetime
 from dataclasses import dataclass
 import json
 
-# 添加 Memora 路径（作为包导入）
+# 添加 Memora 路径
 sys.path.insert(0, str(Path.home() / ".nanobot/workspace/Memora"))
 
+# 导入 Memora 模块（失败时直接报错）
 from src.storage import MemoryStorage
 from src.retrieval import TwoStageRetriever
 from src.config import MEMORY_DIR
@@ -38,7 +45,7 @@ class MemoraQuerySkill:
     
     def __init__(self, memory_dir: Optional[str] = None):
         self.storage = MemoryStorage(memory_dir or MEMORY_DIR)
-        self.retriever = TwoStageRetriever(self.storage, first_stage_k=10)
+        self.retriever = TwoStageRetriever(self.storage, first_stage_k=15)
     
     def search(
         self,
@@ -48,9 +55,8 @@ class MemoraQuerySkill:
         time_range_days: Optional[int] = None
     ) -> List[QueryResult]:
         """
-        搜索记忆 - 使用 Hybrid 方法（默认）
-        
-        流程：TF-IDF召回10 → 扩散30 → 语义精排
+        搜索记忆 - 使用 Hybrid 方法
+        流程：TF-IDF召回15 → 扩散30 → 语义精排
         """
         results = self.retriever.search(
             query=query,
@@ -62,7 +68,7 @@ class MemoraQuerySkill:
         return [
             QueryResult(
                 title=r.node.title or "",
-                content=r.node.content[:400] + "..." if len(r.node.content) > 400 else r.node.content,
+                content=r.node.content,
                 url=r.node.url,
                 timestamp=r.node.created.strftime("%Y-%m-%d %H:%M"),
                 tags=r.node.tags,
@@ -119,12 +125,6 @@ def format_search_results(results: List[QueryResult]) -> str:
     
     lines.append(f"\n{'─' * 50}")
     return "\n".join(lines)
-
-
-def smart_query(query: str, top_k: int = 5) -> str:
-    """智能查询：自动搜索并格式化结果"""
-    results = search_memories(query, top_k)
-    return format_search_results(results)
 
 
 def main():
